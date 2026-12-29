@@ -1,0 +1,13 @@
+// FONTS=... node render.js <часть 4-6> <out.mp4> [страниц]   |   node render.js --shots <папка>
+const{chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process'),F=process.env.FONTS,S=__dirname+'/../../',rd=f=>fs.readFileSync(f,'utf8');
+const f64=p=>fs.readFileSync(F+'/'+p).toString('base64'),face=(n,p,w,r)=>`@font-face{font-family:${n};font-weight:${w};src:url(data:font/woff2;base64,${f64(p)}) format('woff2');unicode-range:${r}}`,CY='U+0400-04FF,U+2116',LA='U+0000-00FF,U+2000-206F';
+// цвета персонажа делаем изменяемыми: ими отличаются старик, охрана и рубашка
+const kit=rd(S+'kit.js').replace("const SK='","let SK='");if(!kit.includes("let SK='"))throw Error('kit.js: не нашёл палитру персонажа');
+const html=`<style>${face('MO','montserrat/files/montserrat-cyrillic-900-normal.woff2',900,CY)}${face('MO','montserrat/files/montserrat-latin-900-normal.woff2',900,LA)}${face('JB','jetbrains-mono/files/jetbrains-mono-cyrillic-700-normal.woff2',700,CY)}${face('JB','jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2',700,LA)}</style><canvas id=c width=1080 height=1920></canvas><script>${kit}\n${rd(S+'film.js')}\n${rd(__dirname+'/scenes.js')}\nprep(${rd(__dirname+'/timeline.json')})</script>`;
+const FPS=30,N=62*FPS;
+(async()=>{const b=await chromium.launch(),mk=async()=>{const p=await b.newPage();p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.setContent(html);await p.evaluate(()=>Promise.all(['900 40px MO','700 40px JB'].map(f=>document.fonts.load(f,'Ая0A№'))));return p};
+const shot=(p,...a)=>p.evaluate(a=>{renderF(...a);return cv.toDataURL('image/jpeg',.93).split(',')[1]},a).then(s=>Buffer.from(s,'base64'));
+if(process.argv[2]=='--shots'){const pg=await mk(),d=process.argv[3];for(let p=0;p<3;p++){const T=await pg.evaluate(p=>FSH[p].flatMap((s,i)=>{const a=fst(p,i),b=i+1<FSH[p].length?fst(p,i+1):FEND;return[a+(b-a)*.35,a+(b-a)*.85]}).concat(61),p);let i=0;for(const t of T)fs.writeFileSync(`${d}/p${p+4}_${String(i++).padStart(2,'0')}.jpg`,await shot(pg,p,t))}}
+else{const pt=+process.argv[2]-4,K=+process.argv[4]||2,P=await Promise.all([...Array(K)].map(mk)),ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',''+FPS,'-i','-','-c:v','libx264','-crf','14','-preset','ultrafast','-pix_fmt','yuv420p',process.argv[3]],{stdio:['pipe','inherit','inherit']});
+for(let i=0;i<N;i+=K)for(const x of await Promise.all(P.map((p,j)=>i+j<N?shot(p,pt,(i+j)/FPS):null)))if(x&&!ff.stdin.write(x))await new Promise(r=>ff.stdin.once('drain',r));ff.stdin.end();await new Promise(r=>ff.on('close',r))}
+await b.close()})();

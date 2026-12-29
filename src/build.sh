@@ -1,2 +1,0 @@
-# bash build.sh <рабочая папка> <баннер.mp4> : картинка + баннер на 28,0 с + звук
-for p in 1 2 3; do ffmpeg -v error -y -i $1/raw$p.mp4 -i $2 -i $1/mix$p.wav -loop 1 -framerate 30 -t 6.6 -i banner_mask.pgm -filter_complex "[1:v]crop=1800:1012:60:34:exact=1,format=yuv444p[c];[3:v]format=gray[m];[c][m]alphamerge,scale=1060:596,format=yuva420p,setpts=PTS-STARTPTS+28/TB[b];[0:v][b]overlay=10:245:eof_action=pass,format=yuv420p[v]" -map "[v]" -map 2:a -c:v libx264 -preset faster -crf 20 -maxrate 12M -bufsize 24M -c:a aac -b:a 192k -movflags +faststart chast-$p.mp4 & done; wait

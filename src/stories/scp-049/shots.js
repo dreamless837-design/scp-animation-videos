@@ -1,0 +1,18 @@
+// Новые блоки истории про SCP-049. Кадры при этом собираются из story.json.
+ACTORS['Миша мёртвый']={...ACTORS['охранник'],look:{...ACTORS['охранник'].look,skin:'#a9c2a6',skinShade:'#7f9a80'}};
+ACTORS['Костя']={...ACTORS['охранник'],look:{...ACTORS['охранник'].look,skin:'#c98f63',skinShade:'#a06c46',brows:'#1d1712'}};
+// Дверь камеры крупно: окошко открыто (open) или закрыто, внутри глаза или Доктор
+PLACES['окошко']={draw:(c,p)=>{corridor(0,{red:c.red,first:+c.room||4});const w=on(c,p.hitsOn),q=c.u-w,h=p.hitsOn!==undefined&&q>0&&q<1.5?Math.exp(-(q%.5)*10):0;
+  path(rr(60,250,960,1200,20),'#2f364d',14);at(540+wob(c.t,60,h*7),0,0,1,()=>{path(rr(-430,290,860,1120,14),'#6a748e',13);path(rr(-130,320,260,110,10),'#e9e5d6',10);txt(c.room,0,378,84,INK,'JB');path(rr(-330,1080,660,250,10),'#7a859f',9);
+   path(rr(-310,490,620,470,20),'#0a0b12',14);const o=p.shut?0:p.open===undefined?1:p.open?ease(seg(c.u,on(c,p.openOn),on(c,p.openOn)+.35)):1-ease(seg(c.u,on(c,p.closeOn),on(c,p.closeOn)+.25));
+   g.save();g.beginPath();g.roundRect(-303,497,606,456,14);g.clip();if(p.eyes)for(const s of[-1,1])path(ell(s*80,720,30,c.t%3>2.85?3:30),Y,0);else if(p.empty!==true)at(wob(c.t,1.3,8),790,wob(c.t,1.1,.03),1.25,()=>head049({beak:p.talk?talk(c.t)*2:0,lx:wob(c.t,.9,.3),blink:c.t%3.4>3.25?1:0}));
+   if(o<1)path(rr(-303-o*620,497,606,456,6),'#59637c',11);g.restore();for(let i=0;i<2;i++)path(rr(-330,470+i*490,660,24,8),'#4a566e',8)})}};
+PROPS['записка']=(c,p)=>{path(()=>{g.moveTo(-250,-190);g.lineTo(250,-170);g.lineTo(240,190);g.lineTo(-244,176);g.closePath()},'#efe6cd',11);txt(p.text||'',0,8,120,'#9c1f30');g.lineWidth=8;g.strokeStyle='#9c1f30';g.beginPath();g.moveTo(-170,90);g.quadraticCurveTo(0,120,170,84);g.stroke()};
+PROPS['кофе']=()=>{for(let i=0;i<2;i++)limb([[-15+i*30,-70],[-5+i*30,-100],[-20+i*30,-130]],5,'#dfe7ee',0);path(rr(-50,-50,100,110,12),'#f3f6fa',10);g.beginPath();g.arc(62,4,26,-1.4,1.4);g.lineWidth=12;g.strokeStyle=INK;g.stroke();path(ell(0,-48,48,13),'#5b3a26',8)};
+// Кардиограмма: до flat бьётся, потом ровная линия
+PROPS['пульс']=(c,p)=>{const f=p.flatOn===undefined?-99:on(c,p.flatOn);path(rr(-430,-240,860,480,40),'#0d1f24',14);g.save();g.beginPath();g.rect(-410,-220,820,440);g.clip();g.beginPath();const T=c.u;for(let i=0;i<=200;i++){const x=-410+i*4.1,z=T-(200-i)*.012,ph=((z%.8)+.8)%.8,b=!p.flat||z<f?(ph<.05?-60*ph/.05:ph<.1?-60+220*(ph-.05)/.05*1:ph<.15?160-200*(ph-.1)/.05:0):0;i?g.lineTo(x,-b):g.moveTo(x,-b)}g.lineWidth=12;g.lineJoin='round';g.strokeStyle=p.flat&&T>f?R:GR;g.stroke();g.restore()};
+// Тизер следующей истории: каменная фигура в тени
+PROPS['статуя']=(c,p)=>{const S='#8d8f94',D='#63656c';path(ell(0,640,260,34),'rgba(0,0,0,.5)',0);for(const s of[-1,1])path(rr(s*76-60,330,120,310,16),s>0?D:S,12);path(()=>{g.moveTo(-170,0);g.lineTo(170,0);g.lineTo(140,360);g.lineTo(-140,360);g.closePath()},S,12);for(const s of[-1,1])path(rr(s*196-42,10,84,330,20),s>0?D:S,12);path(rr(-130,-300,260,300,60),S,12);
+  g.beginPath();g.moveTo(-60,-300);g.lineTo(-30,-220);g.lineTo(-64,-170);g.moveTo(90,60);g.lineTo(40,130);g.lineTo(76,210);g.lineTo(30,280);g.lineWidth=7;g.strokeStyle='#3e4047';g.stroke();for(const s of[-1,1])path(ell(s*54,-160,30,20),'#15161b',8);for(const s of[-1,1])path(ell(s*54,-160,8,8),'#c8ffd8',0);path(rr(-46,-80,92,14,5),'#15161b',0)};
+// Доктор Лебедева в полный рост: как за столом, в красных очках
+ACTORS['Лебедева']={...ACTORS['учёная'],no:'ЛЕБЕДЕВА',draw:(o,l)=>withLook(l,()=>dclass({...o,item:()=>{at(o.hx||0,-150+(o.hy||0)-(o.breath||0)*4,o.tilt||0,1,()=>{for(const s of[-1,1])path(rr(s*48-46,-54,92,92,30),null,9,'#c9415a');path(rr(-6,-14,12,8,2),'#c9415a',0)});o.item&&o.item()}}))};

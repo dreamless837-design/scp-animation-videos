@@ -27,8 +27,8 @@ UP=1.09;TONE,LIVE=114,3.9 # цель: тон и живость как у рол�
 def up(x,UP=UP): # тон чуть выше без артефактов: пишем медленнее, играем быстрее
     n=int(len(x)/UP);return (np.fft.irfft(np.fft.rfft(x)[:n//2+1],n)*n/len(x)).astype(np.float32)
 def best(text,sp,who=None):
-    # у героя из story['voices'] свой голос: sid, tone (средний тон), up (сдвиг тона)
-    q=VO.get(who,{});s,TONE,UP=q.get('sid',sid),q.get('tone',globals()['TONE']),q.get('up',globals()['UP']);B=None
+    # у героя из story['voices'] свой голос: sid, tone (средний тон), live (живость), up (сдвиг тона, меньше 1 = ниже); голос рассказчика задаёт 'диктор'
+    q=VO.get(who or 'диктор',{});s,LIVE,TONE,UP=q.get('sid',sid),q.get('live',globals()['LIVE']),q.get('tone',globals()['TONE']),q.get('up',globals()['UP']);B=None
     for i,(ds,st) in enumerate(((0,16),(.03,14),(-.03,18),(.05,20),(.02,12),(-.02,24))):
         x,sr=gen(tts,text,s,(sp+ds)/UP,st);x=up(x,UP);assert sr==SR;h=hear(asr,x,sr);e=dist(norm(text),norm(h));F=f0(x,sr);live=(12*np.log2(F/np.median(F))).std() if len(F) else 0
         sc=-e*2-abs(live-LIVE)*.7-(abs(12*np.log2(np.median(F)/TONE))*.4 if len(F) else 3)

@@ -1,5 +1,4 @@
 import re,numpy as np,sherpa_onnx as so
-from story import PARTS
 def load(root,thr=4):
     m=root+'/super/';mc=so.OfflineTtsModelConfig(num_threads=thr)
     mc.supertonic=so.OfflineTtsSupertonicModelConfig(duration_predictor=m+'duration_predictor.int8.onnx',text_encoder=m+'text_encoder.int8.onnx',vector_estimator=m+'vector_estimator.int8.onnx',vocoder=m+'vocoder.int8.onnx',tts_json=m+'tts.json',unicode_indexer=m+'unicode_indexer.bin',voice_style=m+'voice.bin')
@@ -22,7 +21,10 @@ def dist(a,b):
         p=q
     return p[-1]
 clean=lambda s:re.sub(r'\s+',' ',re.sub(r'[*/~!]','',s)).strip()
-def lines():return[[c if c=='BANNER' else (c[0],c[1] or clean(c[0])) for c in L] for _,L in PARTS]
+def spoken(cap,sp): # субтитр -> как читать вслух
+    for a,b in sp.items():cap=cap.replace(a,b)
+    return clean(cap)
+def lines(story):return[[l if l=='BANNER' else (l['cap'],l.get('say') or spoken(l['cap'],story.get('spoken',{}))) for l in p['lines']] for p in story['parts']]
 def f0(x,sr):
     r=[];w=int(.04*sr)
     for i in range(0,len(x)-w,w):

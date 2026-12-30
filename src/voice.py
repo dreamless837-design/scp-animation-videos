@@ -1,9 +1,9 @@
-# python3 voice2.py <папка моделей> <папка вывода> <часть 0-2> [голос]
-import sys,json,difflib,soundfile as sf
+# python3 voice.py <папка истории> <папка моделей> <часть 1..N> <куда положить tlN.json> : озвучка одной части
+import sys,os,json,difflib,soundfile as sf;sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'lib'))
 from tts_lib import *
-root,o,p=sys.argv[1],sys.argv[2],int(sys.argv[3]);sid=int(sys.argv[4]) if len(sys.argv)>4 else 7
-tts,asr=load(root,1);L=lines()[p];k=L.index('BANNER');SR=44100
-N={'D-2207':'дэ двадцать два ноль семь','SCP-096':'эс си пи ноль девяносто шесть','1987 год':'тысяча девятьсот восемьдесят седьмой год'}
+d,root,p,o=sys.argv[1],sys.argv[2],int(sys.argv[3])-1,sys.argv[4]
+story=json.load(open(f'{d}/story.json'));P=story['parts'][p];sid=story.get('voice',7);N=story.get('spoken',{})
+tts,asr=load(root,max(1,(os.cpu_count() or 1)//len(story['parts'])));L=lines(story)[p];ad='BANNER' in L;k=L.index('BANNER') if ad else len(L);SR=44100
 def chunk_times(x,cap):
     s=asr.create_stream();s.accept_waveform(SR,np.concatenate([np.zeros(SR//4),x,np.zeros(SR//4)]).astype(np.float32));asr.decode_stream(s);r=s.result
     H='';ht=[]
@@ -33,14 +33,18 @@ def best(text,sp):
         sc=-e*2-abs(live-LIVE)*.7-(abs(12*np.log2(np.median(F)/TONE))*.4 if len(F) else 3)
         if B is None or sc>B[0]:B=(sc,x,e,h)
     return B
-wav=np.zeros(int(SR*56),np.float32);out=[]
-for half,a,b in((L[:k],.3,27.75),(L[k+1:],28.2,52.)):
-    for sp in(1.05,1.12,1.2):
-        W=[best(t,sp) for _,t in half];tot=sum(len(w[1]) for w in W)/SR;gap=(b-a-tot)/(len(W)-1)
+# С рекламой: 28 с до вставки и до 52 с после. Без рекламы фразы идут подряд, длина по голосу.
+wav=np.zeros(int(SR*(56 if ad else 180)),np.float32);out=[]
+for half,a,b in((L[:k],.3,27.75),(L[k+1:],28.2,52.)) if ad else ((L,.3,None),):
+    for sp in(1.05,1.12,1.2) if ad else (1.1,):
+        W=[best(t,sp) for _,t in half];tot=sum(len(w[1]) for w in W)/SR;gap=(b-a-tot)/max(1,len(W)-1) if ad else .4
         if gap>=.24:break
+    if gap<.1:sys.exit(f'Часть {p+1}: текст не помещается в отведённое время, сократите фразы (от {a} до {b} с)')
     print(f'часть {p+1}: скорость {sp}, речь {tot:.1f} с, паузы {gap:.2f} с');t=a
     for (cap,text),(sc,x,e,h) in zip(half,W):
         if e:print('  ошибок',e,'|',text,'|',h)
         i=int(t*SR);y=x*(.1/np.sqrt((x[abs(x)>.02*abs(x).max()]**2).mean()));f=int(.008*SR);y[:f]*=np.linspace(0,1,f);y[-f*3:]*=np.linspace(1,0,f*3)
         wav[i:i+len(y)]+=y;out.append(dict(a=round(t,3),b=round(t+len(x)/SR-.05,3),cap=cap,say=text,ct=[round(t+c,3) for c in chunk_times(x,cap)]));t+=len(x)/SR+gap
-sf.write(f'{o}/voice{p+1}.wav',wav,SR);json.dump(dict(title=PARTS[p][0],lines=out),open(f'{o}/tl{p}.json','w'),ensure_ascii=False)
+end=52.3 if ad else round(out[-1]['b']+.7,3);tail=3.1 if P.get('next') else .3;ST=round(end+tail,3)
+os.makedirs(f'{d}/audio',exist_ok=True);sf.write(f'{d}/audio/voice{p+1}.flac',wav[:int(SR*(ST+.1))],SR)
+json.dump(dict(title=P['title'],next=P.get('next'),end=end,story=ST,ad=28 if ad else None,lines=out),open(f'{o}/tl{p+1}.json','w'),ensure_ascii=False)

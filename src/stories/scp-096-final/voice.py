@@ -4,8 +4,9 @@ H0=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[H0,os.path.join(H0,'
 from tts_lib import *
 root,o,p=sys.argv[1],sys.argv[2],int(sys.argv[3])
 src=open(os.path.join(H0,'..','..','voice2.py'),encoding='utf8').read()
-tts,asr=load(root,2);L=lines()[p];SR=44100;sid=7
+tts,asr=load(root,1);L=lines()[p];SR=44100;sid=6 # низкий серьёзный диктор
 exec(src[src.index("N={'D-2207'"):src.index('wav=np.zeros')]) # chunk_times, up, best
+UP=.94;TONE,LIVE=80,2.2 # тон и живость нового диктора
 A,B=.3,58.4
 for sp in(1.0,1.05,1.12,1.2):
     W=[best(t,sp) for _,t in L];tot=sum(len(w[1]) for w in W)/SR;gap=(B-A-tot)/(len(W)-1)

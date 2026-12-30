@@ -20,17 +20,34 @@ ACTORS['Рома']=man('РОМА',{suit:'#d8a531',suitShade:'#aa7c1c',hair:'#232
 ACTORS['Саня']=man('САНЯ',{suit:'#3f73b5',suitShade:'#2c558c',hair:'#dcb65c',hairLight:'#f2d890',brows:'#a07a2c'});
 ACTORS['Витя']={...ACTORS['охранник'],no:'ВИТЯ',look:{...ACTORS['охранник'].look,skin:'#f3c9a8',skinShade:'#d79f78',brows:'#b0702c'}};
 const headAt=(o,f)=>at(o.hx||0,-150+(o.hy||0)-(o.breath||0)*4,o.tilt||0,1,f);
-// ---------- статуя SCP-173: свой рисунок, не похожий на старую фотографию ----------
-const STN='#a3a49c',STS='#75776f',STD='#4a4c47';
-function statue(o){const hand=o.arms||(s=>[s*205,330,0]);if(!o.noshadow)path(ell(0,640,250,32),'rgba(0,0,0,.5)',0);
-  for(const s of[-1,1])path(()=>{g.moveTo(s*14,330);g.lineTo(s*132,330);g.lineTo(s*146,640);g.lineTo(s*22,640);g.closePath()},s>0?STS:STN,12);
-  const b=()=>{g.moveTo(-150,0);g.lineTo(-60,-30);g.lineTo(80,-24);g.lineTo(158,10);g.lineTo(134,370);g.lineTo(-138,364);g.closePath()};path(b,STN,13);g.save();g.beginPath();b();g.clip();path(()=>{g.moveTo(70,-40);g.lineTo(92,400);g.lineTo(200,400);g.lineTo(200,-40)},STS,0);path(ell(-90,350,90,34),'#6f8f5a',0);path(ell(-120,20,60,26),'#6f8f5a',0);g.restore();
-  g.beginPath();g.moveTo(-40,40);g.lineTo(4,110);g.lineTo(-30,170);g.lineTo(20,260);g.moveTo(4,110);g.lineTo(60,130);g.lineWidth=7;g.strokeStyle=STD;g.stroke();
-  headAt(o,()=>{const h=()=>{g.moveTo(-104,-120);g.lineTo(-50,-176);g.lineTo(64,-170);g.lineTo(116,-104);g.lineTo(108,70);g.lineTo(52,140);g.lineTo(-56,138);g.lineTo(-112,66);g.closePath()};path(h,STN,13);g.save();g.beginPath();h();g.clip();path(()=>{g.moveTo(52,-200);g.lineTo(76,160);g.lineTo(200,160);g.lineTo(200,-200)},STS,0);path(ell(-60,-160,80,30),'#6f8f5a',0);g.restore();
-   if(o.back){g.beginPath();g.moveTo(-30,-120);g.lineTo(10,-40);g.lineTo(-20,40);g.lineWidth=7;g.strokeStyle=STD;g.stroke();return}
-   for(const s of[-1,1]){const x=s*48+(o.lx||0)*14;path(rr(x-32,-46,64,o.calm?26:46,8),'#1b1c1e',9);path(ell(x+(o.lx||0)*8,-46+(o.calm?14:24),9,9),o.angry?'#ff6a4d':'#bff7dc',0);g.beginPath();g.moveTo(x-s*38,-60+(o.angry?16:0));g.lineTo(x+s*40,-66);g.lineWidth=13;g.strokeStyle=STD;g.stroke()}
-   path(()=>{g.moveTo(-14,-10);g.lineTo(14,-10);g.lineTo(22,40);g.lineTo(-22,40);g.closePath()},STS,8);g.beginPath();g.moveTo(-40,84);if(o.smile)g.quadraticCurveTo(0,118,40,84);else g.lineTo(40,84);g.lineWidth=11;g.strokeStyle='#1b1c1e';g.stroke();g.beginPath();g.moveTo(70,-150);g.lineTo(54,-104);g.lineTo(82,-70);g.lineWidth=6;g.strokeStyle=STD;g.stroke()});
-  if(o.item)o.item();for(const s of[-1,1]){const h=hand(s),a=[s*146,50],e=[(a[0]+h[0])/2+s*24,(a[1]+h[1])/2+14];limb([a,e,[h[0],h[1]]],66,s>0?STS:STN,13);path(rr(h[0]-40,h[1]-36,80,78,16),s>0?STS:STN,11)}}
+// ---------- статуя SCP-173 по тексту статьи: бетон, арматура, следы аэрозольной краски. Свой рисунок: облик скульптуры со старого фото нельзя использовать в коммерческих целях ----------
+const STN='#b8ab93',STS='#8a7d66',STL='#d3c8b1',STD='#4d4436',RUST='#8a4a2a',SPR='#a8322a',SPG='#4f7a4c';
+const rebar=(x0,y0,x1,y1)=>{limb([[x0,y0],[x1,y1]],15,RUST,8);const n=4;for(let i=1;i<n;i++){const k=i/n,x=x0+(x1-x0)*k,y=y0+(y1-y0)*k;g.beginPath();g.moveTo(x-7,y-3);g.lineTo(x+7,y+4);g.lineWidth=4;g.strokeStyle='#54290f';g.stroke()}};
+const spray=(x,y,rx,ry,c,seed,k=.8)=>{g.save();g.globalAlpha*=k*.45;path(ell(x,y,rx*1.18,ry*1.18),c,0);g.globalAlpha/=.45;path(ell(x,y,rx,ry),c,0);for(let i=0;i<16;i++){const q=i*.393+rnd(i+seed)*.4,r=1.15+rnd(i*3+seed)*.5;path(ell(x+Math.cos(q)*rx*r,y+Math.sin(q)*ry*r,2+rnd(i+seed*2)*5,2+rnd(i+seed*2)*5),c,0)}g.restore()};
+const drip=(x,y,l,c,w=9)=>{g.beginPath();g.moveTo(x,y);g.lineTo(x,y+l);g.lineWidth=w;g.lineCap='round';g.strokeStyle=c;g.stroke()};
+const pores=(n,x,y,w,h,seed)=>{for(let i=0;i<n;i++)path(ell(x+rnd(i+seed)*w,y+rnd(i*5+seed+3)*h,3+rnd(i*2+seed)*5,3+rnd(i*2+seed)*4),'rgba(77,68,54,.5)',0)};
+function statue(o){const hand=o.arms||(s=>[s*196,300]);if(!o.noshadow)path(ell(0,640,250,32),'rgba(0,0,0,.5)',0);
+  for(const s of[-1,1]){path(()=>{g.moveTo(s*10,330);g.lineTo(s*142,320);g.bezierCurveTo(s*176,430,s*168,560,s*158,640);g.lineTo(s*26,640);g.bezierCurveTo(s*30,540,s*24,430,s*10,330)},s>0?STS:STN,13);g.beginPath();g.moveTo(s*34,560);g.lineTo(s*158,556);g.lineWidth=5;g.strokeStyle='rgba(77,68,54,.6)';g.stroke()}
+  rebar(-96,0,-126,-62);rebar(104,6,140,-44);
+  const b=()=>{g.moveTo(-86,-36);g.bezierCurveTo(-190,-20,-176,120,-150,210);g.bezierCurveTo(-140,280,-160,330,-146,372);g.lineTo(150,372);g.bezierCurveTo(162,320,138,280,150,200);g.bezierCurveTo(178,110,186,-16,86,-36);g.closePath()};
+  path(b,STN,13);g.save();g.beginPath();b();g.clip();path(()=>{g.moveTo(74,-60);g.bezierCurveTo(100,100,70,240,96,420);g.lineTo(260,420);g.lineTo(260,-60)},STS,0);path(ell(-108,60,26,70,.2),STL,0);
+   for(const y of[120,262]){g.beginPath();g.moveTo(-220,y);g.lineTo(220,y-8);g.lineWidth=5;g.strokeStyle='rgba(77,68,54,.55)';g.stroke()}pores(20,-140,0,280,350,11);
+   if(!o.back){spray(-50,196,44,30,SPG,5,.55);drip(-62,210,70,SPG,7);drip(-36,214,38,SPG,6)}g.restore();
+  path(()=>{g.moveTo(64,262);g.lineTo(112,250);g.lineTo(128,300);g.lineTo(84,322);g.closePath()},'#5d523f',7);rebar(82,300,112,268);
+  g.beginPath();g.moveTo(-20,-10);g.lineTo(14,50);g.lineTo(-14,104);g.lineTo(18,150);g.moveTo(14,50);g.lineTo(56,74);g.lineWidth=6;g.strokeStyle=STD;g.stroke();
+  headAt(o,()=>{rebar(28,-190,46,-250);
+   const h=()=>{g.moveTo(-70,150);g.bezierCurveTo(-120,120,-132,40,-128,-40);g.bezierCurveTo(-130,-160,-70,-206,0,-206);g.bezierCurveTo(76,-206,136,-156,130,-40);g.bezierCurveTo(134,40,118,122,70,150);g.quadraticCurveTo(0,172,-70,150)};
+   path(h,STN,13);g.save();g.beginPath();h();g.clip();path(()=>{g.moveTo(50,-240);g.bezierCurveTo(110,-100,96,60,40,200);g.lineTo(240,200);g.lineTo(240,-240)},STS,0);path(ell(-74,-128,30,50,.6),STL,0);pores(16,-120,-190,240,330,31);
+   g.beginPath();g.moveTo(-140,-112);g.quadraticCurveTo(0,-92,140,-116);g.lineWidth=5;g.strokeStyle='rgba(77,68,54,.55)';g.stroke();
+   if(o.back){g.beginPath();g.moveTo(-34,-150);g.lineTo(6,-70);g.lineTo(-22,10);g.lineTo(16,70);g.lineWidth=7;g.strokeStyle=STD;g.stroke();g.restore();return}
+   const lx=(o.lx||0)*12;
+   spray(lx,72,62,30,SPR,3,.8);drip(lx-38,84,54,SPR,8);drip(lx+22,90,36,SPR,7);
+   for(const s of[-1,1]){const x=s*54+lx;spray(x,-26,46,50,s<0?SPG:SPR,s+8,.75);drip(x+s*16,10,46+s*12,s<0?SPG:SPR,8)}
+   for(const s of[-1,1]){const x=s*54+lx,H=o.calm?22:36;path(ell(x,-24+(o.calm?8:0),32,H,s*.12),'#15130f',9);path(ell(x+(o.lx||0)*8,-24+(o.calm?8:0),8,8),o.angry?'#ff6a4d':'#f1ead6',0);if(o.angry){g.beginPath();g.moveTo(x-s*40,-52);g.lineTo(x+s*36,-78);g.lineWidth=13;g.strokeStyle=STD;g.stroke()}}
+   g.beginPath();g.moveTo(lx-40,74);if(o.smile)g.quadraticCurveTo(lx,112,lx+40,74);else g.quadraticCurveTo(lx,70,lx+40,76);g.lineWidth=12;g.lineCap='round';g.strokeStyle='#15130f';g.stroke();
+   g.restore()});
+  if(o.item)o.item();
+  for(const s of[-1,1]){const h=hand(s),a=[s*150,46],e=[(a[0]+h[0])/2+s*22,(a[1]+h[1])/2+10],dx=h[0]-e[0],dy=h[1]-e[1],n=Math.hypot(dx,dy)||1,c=s>0?STS:STN;rebar(h[0]+dy/n*12,h[1]-dx/n*12,h[0]+dx/n*62+dy/n*12,h[1]+dy/n*62-dx/n*12);rebar(h[0]-dy/n*14,h[1]+dx/n*14,h[0]+dx/n*50-dy/n*14,h[1]+dy/n*50+dx/n*14);limb([a,e,[h[0],h[1]]],78,c,13)}}
 ACTORS['SCP-173']={draw:statue,y:950,kind:'статуя'};
 POSES['статуя']={'стоит':t=>({}),'спиной':t=>({back:1}),'защищает':t=>({arms:s=>[s*330,120]}),'бьёт':t=>({tilt:.08,arms:s=>s>0?[330,-60]:[-190,300]}),'рука вперёд':t=>({arms:s=>s>0?[300,110]:[-205,330]})};
 MOODS['статуя']={'спокоен':t=>({}),'устал':t=>({calm:1}),'злится':t=>({angry:1}),'улыбается':t=>({calm:1,smile:1})};

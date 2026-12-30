@@ -3,7 +3,7 @@ const{chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_pr
 const rd=f=>fs.readFileSync(f,'utf8'),LIB=['kit','places','props','poses','scp049','blocks','player'].map(f=>`${__dirname}/lib/${f}.js`),mode=process.argv[2];
 const f64=p=>fs.readFileSync(F+'/'+p).toString('base64'),face=(n,p,w,r)=>`@font-face{font-family:${n};font-weight:${w};src:url(data:font/woff2;base64,${f64(p)}) format('woff2');unicode-range:${r}}`,CY='U+0400-04FF,U+2116',LA='U+0000-00FF,U+2000-206F';
 const fonts=()=>`<style>${face('MO','montserrat/files/montserrat-cyrillic-900-normal.woff2',900,CY)}${face('MO','montserrat/files/montserrat-latin-900-normal.woff2',900,LA)}${face('JB','jetbrains-mono/files/jetbrains-mono-cyrillic-700-normal.woff2',700,CY)}${face('JB','jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2',700,LA)}</style>`;
-const page=(d,css,start)=>`${css}<canvas id=c width=1080 height=1920></canvas><script>${LIB.map(rd).join('\n')}\n${d&&fs.existsSync(d+'/shots.js')?rd(d+'/shots.js'):''}\n${start}</script>`;
+const page=(d,css,start)=>`${css}<canvas id=c width=1080 height=1920></canvas><script>${LIB.map(rd).join('\n')}\n${['shots.js','blocks.js'].map(f=>d&&fs.existsSync(d+'/'+f)?rd(d+'/'+f):'').join('\n')}\n${start}</script>`;
 const FPS=30,ADN=198; // баннер 6,6 с = 198 кадров, история на паузе
 (async()=>{const b=await chromium.launch(),mk=async h=>{const p=await b.newPage();p.on('pageerror',e=>{console.error(e);process.exit(1)});await p.setContent(h);return p};
 if(mode=='--list'){const p=await mk(page(null,'',''));console.log(await p.evaluate(()=>catalogText()));return b.close()}
